@@ -23,6 +23,7 @@ MSG.MAP_CONTROL_NOTHING_FOUND = "Nothing was found";
 MSG.MAP_CONTROL_CLAIMANT = "Claimant";
 MSG.MAP_CONTROL_STATUS = "Status";
 MSG.MAP_CONTROL_AREA = "Area";
+MSG.MAP_PLOT_NUM = "Plot num"
 MSG.MAP_CONTROL_LODGED = "Lodged";
 MSG.MAP_CONTROL_INFO = "Information";
 MSG.MAP_CONTROL_PAN = "Pan";
@@ -289,8 +290,25 @@ OT.Map = function (mapOptions) {
 
     try {
         if (!isOffline) {
-            var gsat = new OpenLayers.Layer.Google(MSG.MAP_CONTROL_GOOGLE_EARTH, {numZoomLevels: 20, type: google.maps.MapTypeId.SATELLITE});
-            var gmap = new OpenLayers.Layer.Google(MSG.MAP_CONTROL_GOOGLE_MAP, {numZoomLevels: 20, visibility: false});
+            //var gsat = new OpenLayers.Layer.Google(MSG.MAP_CONTROL_GOOGLE_EARTH, {numZoomLevels: 20, type: google.maps.MapTypeId.SATELLITE});
+            var gsat = new OpenLayers.Layer.XYZ(
+                    MSG.MAP_CONTROL_GOOGLE_EARTH,
+                    "https://mt1.google.com/vt/lyrs=s?x=${x}&y=${y}&z=${z}",
+                    {
+                        numZoomLevels: 22,
+                        sphericalMercator: true
+                    }
+            );
+
+            //var gmap = new OpenLayers.Layer.Google(MSG.MAP_CONTROL_GOOGLE_MAP, {numZoomLevels: 20, visibility: false});
+            var gmap = new OpenLayers.Layer.XYZ(
+                    MSG.MAP_CONTROL_GOOGLE_MAP,
+                    "https://mt1.google.com/vt/lyrs=m?x=${x}&y=${y}&z=${z}",
+                    {
+                        numZoomLevels: 22,
+                        sphericalMercator: true
+                    }
+            );
             map.addLayers([gsat, gmap]);
         }
     } catch (e) {
@@ -1137,6 +1155,8 @@ OT.Map = function (mapOptions) {
             "</div>" +
             "<div class='line'>" + MSG.MAP_CONTROL_AREA +
             " <br /><b><span id='claimArea'></span></b>" +
+            "<div class='line'>" + MSG.MAP_PLOT_NUM +
+            " <br /><b><span id='plotNum'></span></b>" +
             "</div>" +
             "</div>";
 
@@ -1221,6 +1241,7 @@ OT.Map = function (mapOptions) {
                     $("#claimLodgingDate").text(lodgingDate);
                     $("#claimStatus").text(response.statusName);
                     $("#claimArea").html(response.claimArea + " m<sup>2</sup>");
+                    $("#claimArea").html(response.plotNum);
                 }
                 if (typeof response.level !== "undefined") {
                     // This is boundary
